@@ -11,8 +11,8 @@ type Color = "brand" | "danger" | "neutral";
 const colorMap: Record<Color, { filled: string; outline: string; ghost: string }> = {
   brand: {
     filled: "bg-[#0B6F63] text-white border-transparent hover:bg-[#08544B] focus-visible:outline-primary",
-    outline: "bg-transparent text-primary border-primary hover:bg-[#E6F4F1] focus-visible:outline-primary",
-    ghost:   "bg-transparent text-primary border-transparent hover:bg-[#E6F4F1] focus-visible:outline-primary",
+    outline: "bg-transparent text-primary border-primary hover:bg-primary-subtle focus-visible:outline-primary",
+    ghost:   "bg-transparent text-primary border-transparent hover:bg-primary-subtle focus-visible:outline-primary",
   },
   danger: {
     filled: "bg-[#E5484D] text-white border-transparent hover:bg-[#C23A3E] focus-visible:outline-[#E5484D]",

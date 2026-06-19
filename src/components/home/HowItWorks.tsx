@@ -46,35 +46,30 @@ export default function HowItWorks() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
       >
-        <h2 className="text-center font-bold text-text" style={{ fontSize: 24, lineHeight: 1.2, letterSpacing: "-0.5px" }}>
+        <h2 className="text-center font-bold text-text text-[24px] leading-[1.2] ">
           How Switch Wizard works
         </h2>
-        <p className="text-center text-text-muted mx-auto mt-[10px]" style={{ fontSize: 17, maxWidth: "34em" }}>
+        <p className="text-center text-text-muted mx-auto mt-[10px] text-[17px] max-w-[34em]">
           No jargon, no hard sell. We do the boring part so you don&apos;t have to.
         </p>
       </motion.div>
 
-      {/* 1 col mobile, 3 col desktop */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10">
         {steps.map((s, i) => (
           <motion.div
             key={s.step}
-            className="bg-white border border-border rounded-[16px]"
-            style={{ padding: 28 }}
+            className="bg-white border border-border rounded-[16px] p-7"
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: i * 0.1, duration: 0.4 }}
           >
-            <div
-              className="flex items-center justify-center bg-[#E6F4F1] mb-4"
-              style={{ width: 48, height: 48, borderRadius: 12 }}
-            >
+            <div className="flex items-center justify-center bg-primary-subtle w-12 h-12 rounded-[12px] mb-4">
               {s.icon}
             </div>
-            <div className="font-semibold text-[#08544B]" style={{ fontSize: 13 }}>{s.step}</div>
-            <h3 className="font-semibold text-text mt-[6px]" style={{ fontSize: 19 }}>{s.title}</h3>
-            <p className="text-text-muted mt-2" style={{ fontSize: 15 }}>{s.body}</p>
+            <div className="font-semibold text-[#08544B] text-[13px]">{s.step}</div>
+            <h3 className="font-semibold text-text mt-[6px] text-[19px]">{s.title}</h3>
+            <p className="text-text-muted mt-2 text-[15px]">{s.body}</p>
           </motion.div>
         ))}
       </div>

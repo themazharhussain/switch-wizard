@@ -12,11 +12,7 @@ const stats = [
 export default function Stats() {
   return (
     <section className="max-w-[1040px] mx-auto px-6">
-      {/* 2 cols on mobile, 4 on md+ — matches ref @media(max-width:860px) */}
-      <div
-        className="border-t border-b border-border grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-4"
-        style={{ padding: "26px 0" }}
-      >
+      <div className="border-t border-b border-border grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-4 py-[26px]">
         {stats.map((s, i) => (
           <motion.div
             key={s.l}
@@ -26,8 +22,8 @@ export default function Stats() {
             viewport={{ once: true }}
             transition={{ delay: i * 0.08, duration: 0.4 }}
           >
-            <div className="font-bold text-text" style={{ fontSize: 26, letterSpacing: "-0.5px" }}>{s.n}</div>
-            <div className="text-text-muted mt-[2px]" style={{ fontSize: 13 }}>{s.l}</div>
+            <div className="font-bold text-text text-[26px] ">{s.n}</div>
+            <div className="text-text-muted mt-[2px] text-[13px]">{s.l}</div>
           </motion.div>
         ))}
       </div>

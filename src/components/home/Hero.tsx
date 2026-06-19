@@ -41,33 +41,31 @@ const cards = [
   },
 ];
 
-// Desktop slots: absolute positioned, 300px wide cards
 const SLOTS_DESKTOP = [
   { y: 0,   rotate: -5, z: 3, delay: 0.05 },
   { y: 64,  rotate:  4, z: 2, delay: 0.18 },
   { y: 128, rotate: -2, z: 1, delay: 0.31 },
 ];
 
-// Mobile slots: same rotations, y-offsets scaled down for narrower container
 const SLOTS_MOBILE = [
-  { y: 0,  rotate: -5, z: 3, delay: 0.05 },
-  { y: 56, rotate:  4, z: 2, delay: 0.18 },
+  { y: 0,   rotate: -5, z: 3, delay: 0.05 },
+  { y: 56,  rotate:  4, z: 2, delay: 0.18 },
   { y: 112, rotate: -2, z: 1, delay: 0.31 },
 ];
 
 function HCard({ card, delay }: { card: typeof cards[0]; delay: number }) {
   return (
     <motion.div
-      className="bg-white border border-border rounded-[16px] px-[22px] py-[20px]"
-      style={{ boxShadow: "0 8px 30px rgba(25,26,35,.10)" }}
+      className="bg-white border border-border rounded-[16px] px-[22px] py-[20px] shadow-[0_8px_30px_rgba(25,26,35,.10)]"
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay, duration: 0.55 }}
     >
       <div className="flex items-center gap-[9px]">
+        {/* dotBg is dynamic per-card so style is necessary here */}
         <span
-          className="flex items-center justify-center flex-shrink-0"
-          style={{ width: 30, height: 30, borderRadius: 9, background: card.dotBg }}
+          className="flex items-center justify-center flex-shrink-0 w-[30px] h-[30px] rounded-[9px]"
+          style={{ background: card.dotBg }}
         >
           {card.icon}
         </span>
@@ -75,14 +73,11 @@ function HCard({ card, delay }: { card: typeof cards[0]; delay: number }) {
           {card.category}
         </span>
       </div>
-      <div className="font-bold text-text mt-3" style={{ fontSize: 30, letterSpacing: "-1px" }}>
+      <div className="font-bold text-text mt-3 text-[30px] tracking-[-1px]">
         {card.price}
         <span className="text-[14px] text-text-muted font-medium"> /mo</span>
       </div>
-      <div
-        className="inline-flex items-center gap-[6px] font-semibold mt-3"
-        style={{ background: "#FFC53D", color: "#5a4300", fontSize: 13, padding: "6px 12px", borderRadius: 999 }}
-      >
+      <div className="inline-flex items-center gap-[6px] font-semibold mt-3 text-[13px] bg-[#FFC53D] text-[#5a4300] px-[12px] py-[6px] rounded-full">
         <span>✦</span>
         {card.saving}
       </div>
@@ -106,6 +101,7 @@ function FanStack({
   onMouseLeave: () => void;
 }) {
   return (
+    // height is dynamic (prop) so style stays
     <div
       className="relative w-full"
       style={{ height: containerHeight }}
@@ -116,6 +112,7 @@ function FanStack({
         const card = cards[cardIdx];
         const slot = slots[slotIdx];
         return (
+          // left/width/zIndex are motion-driven or dynamic — style stays
           <motion.div
             key={card.category}
             className="absolute"
@@ -134,16 +131,13 @@ function FanStack({
 function HeroCopy() {
   return (
     <div>
-      <div className="inline-flex items-center gap-[7px] text-[13px] font-semibold text-[#08544B] bg-[#E6F4F1] px-3 py-[6px] rounded-full mb-[18px]">
+      <div className="inline-flex items-center gap-[7px] text-[13px] font-semibold text-[#08544B] bg-primary-subtle px-3 py-[6px] rounded-full mb-[18px]">
         Switching, sorted ✦
       </div>
-      <h1
-        className="text-text font-bold"
-        style={{ fontSize: "clamp(36px, 5vw, 48px)", lineHeight: 1.05, letterSpacing: "-1.5px" }}
-      >
+      <h1 className="text-text font-bold text-[clamp(36px,5vw,48px)] leading-[1.05] tracking-[-1.5px]">
         Better deals on the bills you forget about.
       </h1>
-      <p className="text-text-muted mt-[10px]" style={{ fontSize: 18, maxWidth: "30em" }}>
+      <p className="text-text-muted mt-[10px] text-[18px] max-w-[30em]">
         Energy, broadband and mobile — we find you a great deal in minutes, then handle the switch for you. Free to join.
       </p>
       <div className="flex flex-wrap gap-3 mt-7">
@@ -191,10 +185,9 @@ export default function Hero() {
   return (
     <section className="max-w-[1040px] mx-auto px-6">
 
-      {/* ── Mobile layout (< md) ── */}
+      {/* Mobile (< md) */}
       <div className="md:hidden flex flex-col gap-6 py-7">
         <HeroCopy />
-        {/* Same rotating fan animation, full-width cards, shorter container */}
         <FanStack
           order={order}
           slots={SLOTS_MOBILE}
@@ -205,11 +198,8 @@ export default function Hero() {
         />
       </div>
 
-      {/* ── Desktop layout (≥ md) ── */}
-      <div
-        className="hidden md:grid items-center"
-        style={{ gridTemplateColumns: "1.1fr .9fr", gap: 48, paddingTop: 44, paddingBottom: 56 }}
-      >
+      {/* Desktop (≥ md) */}
+      <div className="hidden md:grid items-center gap-12 pt-11 pb-14 [grid-template-columns:1.1fr_.9fr]">
         <HeroCopy />
         <FanStack
           order={order}

@@ -34,10 +34,8 @@ function FaqItem({ q, a }: { q: string; a: string }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="border-b border-border">
-      {/* .faq-q: font-size 18px font-weight 600 padding 22px 0 */}
       <button
-        className="w-full text-left flex justify-between items-center gap-4 text-text font-semibold cursor-pointer bg-transparent border-none"
-        style={{ fontSize: 18, padding: "22px 0" }}
+        className="w-full text-left flex justify-between items-center gap-4 text-text text-[18px] font-semibold py-[22px] cursor-pointer bg-transparent border-none"
         onClick={() => setOpen((o) => !o)}
       >
         {q}
@@ -61,8 +59,7 @@ function FaqItem({ q, a }: { q: string; a: string }) {
             transition={{ duration: 0.25, ease: "easeInOut" }}
             className="overflow-hidden"
           >
-            {/* .faq-a p: font-size 16px padding-bottom 22px */}
-            <p className="text-text-muted pb-[22px]" style={{ fontSize: 16 }}>{a}</p>
+            <p className="text-text-muted text-[16px] pb-[22px]">{a}</p>
           </motion.div>
         )}
       </AnimatePresence>
@@ -72,19 +69,16 @@ function FaqItem({ q, a }: { q: string; a: string }) {
 
 export default function FAQ() {
   return (
-    /* .section pt:8px */
-    <section id="faq" className="max-w-[1040px] mx-auto px-6" style={{ paddingTop: 8, paddingBottom: 64 }}>
+    <section id="faq" className="max-w-[1040px] mx-auto px-6 pt-2 pb-16">
       <motion.h2
-        className="text-center font-bold text-text"
-        style={{ fontSize: 24, letterSpacing: "-0.5px" }}
+        className="text-center font-bold text-text text-[24px] "
         initial={{ opacity: 0, y: 12 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
       >
         Questions, answered
       </motion.h2>
-      {/* .faq: max-width 760px margin 36px auto 0 */}
-      <div style={{ maxWidth: 760, margin: "36px auto 0" }}>
+      <div className="max-w-[760px] mx-auto mt-9">
         {faqs.map((f) => (
           <FaqItem key={f.q} {...f} />
         ))}
