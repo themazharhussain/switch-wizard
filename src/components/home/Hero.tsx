@@ -155,7 +155,7 @@ function HeroCopy() {
         <Button href="/register" variant="primary">
           Get started — it&apos;s free
         </Button>
-        <Button href="/#how" variant="secondary" color="neutral">
+        <Button href="/#how" variant="secondary">
           See how it works
         </Button>
       </div>
