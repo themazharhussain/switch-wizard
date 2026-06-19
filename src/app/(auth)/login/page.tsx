@@ -40,7 +40,7 @@ export default function LoginPage() {
       <h2 className="font-bold text-text text-[24px] leading-[1.2] ">
         Welcome back
       </h2>
-      <p className="text-text-muted mt-[10px] text-[16px]">
+      <p className="text-muted mt-[10px] text-[16px]">
         Log in to your Switch Wizard account.
       </p>
 
@@ -65,7 +65,7 @@ export default function LoginPage() {
           onChange={(e) => { setPassword(e.target.value); setErrors((p) => ({ ...p, password: undefined })); }}
           error={errors.password}
           labelAddon={
-            <Link href="#" className="text-text-muted text-[13px] no-underline hover:text-text transition-colors">
+            <Link href="#" className="text-muted text-[13px] no-underline hover:text-text transition-colors">
               Forgot password?
             </Link>
           }
@@ -75,7 +75,7 @@ export default function LoginPage() {
         </Button>
       </form>
 
-      <p className="text-center mt-[14px] text-[13px] text-text-muted">
+      <p className="text-center mt-[14px] text-[13px] text-muted">
         By continuing you agree to our{" "}
         <Link href="#" className="underline hover:text-text">Terms</Link>{" "}
         and{" "}

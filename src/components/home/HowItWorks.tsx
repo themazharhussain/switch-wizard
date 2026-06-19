@@ -49,7 +49,7 @@ export default function HowItWorks() {
         <h2 className="text-center font-bold text-text text-[24px] leading-[1.2] ">
           How Switch Wizard works
         </h2>
-        <p className="text-center text-text-muted mx-auto mt-[10px] text-[17px] max-w-[34em]">
+        <p className="text-center text-muted mx-auto mt-[10px] text-[17px] max-w-[34em]">
           No jargon, no hard sell. We do the boring part so you don&apos;t have to.
         </p>
       </motion.div>
@@ -69,7 +69,7 @@ export default function HowItWorks() {
             </div>
             <div className="font-semibold text-[#08544B] text-[13px]">{s.step}</div>
             <h3 className="font-semibold text-text mt-[6px] text-[19px]">{s.title}</h3>
-            <p className="text-text-muted mt-2 text-[15px]">{s.body}</p>
+            <p className="text-muted mt-2 text-[15px]">{s.body}</p>
           </motion.div>
         ))}
       </div>

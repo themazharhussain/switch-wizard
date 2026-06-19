@@ -65,13 +65,13 @@ function HCard({ card }: { card: typeof cards[0] }) {
         >
           {card.icon}
         </span>
-        <span className="text-[13px] font-semibold text-text-muted uppercase tracking-[0.5px]">
+        <span className="text-[13px] font-semibold text-muted uppercase tracking-[0.5px]">
           {card.category}
         </span>
       </div>
       <div className="font-bold text-text mt-3 text-[30px] tracking-[-1px]">
         {card.price}
-        <span className="text-[14px] text-text-muted font-medium"> /mo</span>
+        <span className="text-[14px] text-muted font-medium"> /mo</span>
       </div>
       <div className="inline-flex items-center gap-[6px] font-semibold mt-3 text-[13px] bg-[#FFC53D] text-[#5a4300] px-[12px] py-[6px] rounded-full">
         <span>✦</span>
@@ -148,7 +148,7 @@ function HeroCopy() {
       <h1 className="text-text font-bold text-[clamp(36px,5vw,48px)] leading-[1.05] tracking-[-1.5px]">
         Better deals on the bills you forget about.
       </h1>
-      <p className="text-text-muted mt-[10px] text-[18px] max-w-[30em]">
+      <p className="text-muted mt-[10px] text-[18px] max-w-[30em]">
         Energy, broadband and mobile — we find you a great deal in minutes, then handle the switch for you. Free to join.
       </p>
       <div className="flex flex-wrap gap-3 mt-7">
@@ -159,7 +159,7 @@ function HeroCopy() {
           See how it works
         </Button>
       </div>
-      <p className="text-[13px] text-text-muted mt-[14px]">
+      <p className="text-[13px] text-muted mt-[14px]">
         Takes about 3 minutes · No card needed
       </p>
     </div>

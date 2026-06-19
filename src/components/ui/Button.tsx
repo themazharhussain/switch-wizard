@@ -4,47 +4,18 @@ import Link from "next/link";
 import { type CSSProperties, type ReactNode } from "react";
 import Loader from "@/components/ui/Loader";
 
-type Variant = "primary" | "secondary" | "ghost";
-type Color = "brand" | "danger" | "neutral";
 
-// Per-color token sets: [filled, outline/ghost]
-const colorMap: Record<Color, { filled: string; outline: string; ghost: string }> = {
-  brand: {
-    filled: "bg-[#0B6F63] text-white border-transparent hover:bg-[#08544B] focus-visible:outline-primary",
-    outline: "bg-transparent text-primary border-primary hover:bg-primary-subtle focus-visible:outline-primary",
-    ghost:   "bg-transparent text-primary border-transparent hover:bg-primary-subtle focus-visible:outline-primary",
-  },
-  danger: {
-    filled: "bg-[#E5484D] text-white border-transparent hover:bg-[#C23A3E] focus-visible:outline-[#E5484D]",
-    outline: "bg-transparent text-[#C23A3E] border-[#E5484D] hover:bg-[#FFF0F0] focus-visible:outline-[#E5484D]",
-    ghost:   "bg-transparent text-[#C23A3E] border-transparent hover:bg-[#FFF0F0] focus-visible:outline-[#E5484D]",
-  },
-  neutral: {
-    filled: "bg-inverse text-inverse-text border-transparent hover:bg-[#5A5449] focus-visible:outline-[#191A23]",
-    outline: "bg-transparent text-text border-[#CFC7B8] hover:bg-[#F1ECE3] focus-visible:outline-[#A7A091]",
-    ghost:   "bg-transparent text-text-muted border-transparent hover:text-text focus-visible:outline-[#A7A091]",
-  },
+type Variant = "primary" | "secondary";
+
+const variantClass: Record<Variant, string> = {
+  primary: "bg-primary text-white border-transparent hover:bg-[#08544B] focus-visible:outline-primary",
+  secondary: "bg-transparent text-text border-[#CFC7B8] hover:bg-[#F1ECE3] focus-visible:outline-[#A7A091]",
 };
-
-function resolveColorClass(variant: Variant, color: Color): string {
-  if (variant === "primary") return colorMap[color].filled;
-  if (variant === "secondary") return colorMap[color].outline;
-  return colorMap[color].ghost;
-}
-
-const DEFAULT_HEIGHT = 52;
-const DEFAULT_PADDING_X = 24;
-const DEFAULT_FONT_SIZE = 16;
-const DEFAULT_RADIUS = 12;
 
 interface BaseProps {
   variant?: Variant;
-  /** Color palette — defaults to "brand" (teal) */
-  color?: Color;
   height?: number;
   width?: number;
-  fontSize?: number;
-  borderRadius?: number;
   loading?: boolean;
   disabled?: boolean;
   fullWidth?: boolean;
@@ -68,11 +39,8 @@ type ButtonProps = ButtonAsButton | ButtonAsLink;
 
 export default function Button({
   variant = "primary",
-  color = "brand",
-  height = DEFAULT_HEIGHT,
+  height = 52,
   width,
-  fontSize = DEFAULT_FONT_SIZE,
-  borderRadius = DEFAULT_RADIUS,
   loading = false,
   disabled = false,
   fullWidth = false,
@@ -82,39 +50,26 @@ export default function Button({
 }: ButtonProps) {
   const style: CSSProperties = {
     height,
-    ...(width ? { width } : { paddingLeft: DEFAULT_PADDING_X, paddingRight: DEFAULT_PADDING_X }),
-    fontSize,
-    borderRadius,
+    fontSize: 16,
+    borderRadius: 12,
+    ...(width ? { width } : { paddingLeft: 24, paddingRight: 24 }),
   };
 
-  const base = [
+  const cls = [
     "inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap shrink-0",
     "border-[1.5px] border-solid",
-    "transition-colors duration-150",
-    "active:scale-[.98]",
+    "transition-colors duration-150 active:scale-[.98]",
     "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2",
-    "disabled:opacity-50 disabled:pointer-events-none",
-    "select-none cursor-pointer",
-    resolveColorClass(variant, color),
+    "disabled:opacity-50 disabled:pointer-events-none select-none cursor-pointer",
+    variantClass[variant],
     fullWidth ? "w-full" : "",
     className,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  ].filter(Boolean).join(" ");
 
-  const content = (
-    <>
-      {loading && <Loader size="sm" />}
-      {children}
-    </>
-  );
+  const content = <>{loading && <Loader size="sm" />}{children}</>;
 
   if (rest.href !== undefined) {
-    return (
-      <Link href={rest.href} className={base} style={style}>
-        {content}
-      </Link>
-    );
+    return <Link href={rest.href} className={cls} style={style}>{content}</Link>;
   }
 
   const { type = "button", onClick } = rest as ButtonAsButton;
@@ -122,7 +77,7 @@ export default function Button({
   return (
     <button
       type={type}
-      className={base}
+      className={cls}
       style={style}
       disabled={disabled || loading}
       onClick={onClick}

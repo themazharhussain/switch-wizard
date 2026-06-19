@@ -40,7 +40,7 @@ export default function RegisterPage() {
       <h2 className="font-bold text-text text-[24px] leading-[1.2] ">
         Create your account
       </h2>
-      <p className="text-text-muted mt-[10px] text-[16px]">One login for all your deals.</p>
+      <p className="text-muted mt-[10px] text-[16px]">One login for all your deals.</p>
 
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-[18px] mt-6">
         <TextInput
@@ -68,7 +68,7 @@ export default function RegisterPage() {
         </Button>
       </form>
 
-      <p className="text-center mt-[14px] text-[13px] text-text-muted">
+      <p className="text-center mt-[14px] text-[13px] text-muted">
         By continuing you agree to our{" "}
         <Link href="#" className="underline hover:text-text">Terms</Link>{" "}
         and{" "}

@@ -59,7 +59,7 @@ function FaqItem({ q, a }: { q: string; a: string }) {
             transition={{ duration: 0.25, ease: "easeInOut" }}
             className="overflow-hidden"
           >
-            <p className="text-text-muted text-[16px] pb-[22px]">{a}</p>
+            <p className="text-muted text-[16px] pb-[22px]">{a}</p>
           </motion.div>
         )}
       </AnimatePresence>

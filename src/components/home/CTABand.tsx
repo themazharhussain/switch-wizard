@@ -16,7 +16,7 @@ export default function CTABand() {
         <h2 className="font-bold text-text text-[30px] ">
           Ready to stop overpaying?
         </h2>
-        <p className="text-text-muted mx-auto mt-[10px] text-[16px] max-w-[28em]">
+        <p className="text-muted mx-auto mt-[10px] text-[16px] max-w-[28em]">
           Join free and see what you could save in the next few minutes.
         </p>
         <div className="mt-4 inline-flex">

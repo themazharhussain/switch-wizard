@@ -2,20 +2,20 @@
 
 @theme {
   /* Primary action (teal) — used everywhere */
-  --color-primary:        #0E8E7E;
+  --color-primary: #0B6F63;
   --color-primary-subtle: #E6F4F1;
 
   /* Text — used everywhere */
-  --color-text:           #191A23;
-  --color-text-muted:     #5A5449;
+  --color-text:   #191A23;
+  --color-muted: #5A5449;
 
   /* Surfaces — used everywhere */
-  --color-bg:             #FAF6EF;
-  --color-inverse:        #191A23;
-  --color-inverse-text:   #FAF6EF;
+  --color-bg: #FAF6EF;
+  --color-inverse: #191A23;
+  --color-inverse-text: #FAF6EF;
 
   /* Borders — used everywhere */
-  --color-border:         #E4DDD1;
+  --color-border: #E4DDD1;
 
   /* Typography */
   --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;

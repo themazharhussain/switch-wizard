@@ -23,7 +23,7 @@ export default function Stats() {
             transition={{ delay: i * 0.08, duration: 0.4 }}
           >
             <div className="font-bold text-text text-[26px] ">{s.n}</div>
-            <div className="text-text-muted mt-[2px] text-[13px]">{s.l}</div>
+            <div className="text-muted mt-[2px] text-[13px]">{s.l}</div>
           </motion.div>
         ))}
       </div>
