@@ -41,28 +41,24 @@ const cards = [
   },
 ];
 
+// Slot positions matching ref exactly
 const SLOTS_DESKTOP = [
-  { y: 0,   rotate: -5, z: 3, delay: 0.05 },
-  { y: 64,  rotate:  4, z: 2, delay: 0.18 },
-  { y: 128, rotate: -2, z: 1, delay: 0.31 },
+  { y: 0,   rotate: -5, z: 3 },
+  { y: 64,  rotate:  4, z: 2 },
+  { y: 128, rotate: -2, z: 1 },
 ];
 
 const SLOTS_MOBILE = [
-  { y: 0,   rotate: -5, z: 3, delay: 0.05 },
-  { y: 56,  rotate:  4, z: 2, delay: 0.18 },
-  { y: 112, rotate: -2, z: 1, delay: 0.31 },
+  { y: 0,   rotate: -5, z: 3 },
+  { y: 56,  rotate:  4, z: 2 },
+  { y: 112, rotate: -2, z: 1 },
 ];
 
-function HCard({ card, delay }: { card: typeof cards[0]; delay: number }) {
+
+function HCard({ card }: { card: typeof cards[0] }) {
   return (
-    <motion.div
-      className="bg-white border border-border rounded-[16px] px-[22px] py-[20px] shadow-[0_8px_30px_rgba(25,26,35,.10)]"
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay, duration: 0.55 }}
-    >
+    <div className="bg-white border border-border rounded-[16px] px-[22px] py-[20px] shadow-[0_8px_30px_rgba(25,26,35,.10)]">
       <div className="flex items-center gap-[9px]">
-        {/* dotBg is dynamic per-card so style is necessary here */}
         <span
           className="flex items-center justify-center flex-shrink-0 w-[30px] h-[30px] rounded-[9px]"
           style={{ background: card.dotBg }}
@@ -81,12 +77,14 @@ function HCard({ card, delay }: { card: typeof cards[0]; delay: number }) {
         <span>✦</span>
         {card.saving}
       </div>
-    </motion.div>
+    </div>
   );
 }
 
 function FanStack({
   order,
+  leaving,
+  snapBack,
   slots,
   containerHeight,
   cardWidth,
@@ -94,6 +92,8 @@ function FanStack({
   onMouseLeave,
 }: {
   order: number[];
+  leaving: number | null;
+  snapBack: number | null;  // card index that just snapped to back (no transition)
   slots: typeof SLOTS_DESKTOP;
   containerHeight: number;
   cardWidth: number | string;
@@ -101,7 +101,6 @@ function FanStack({
   onMouseLeave: () => void;
 }) {
   return (
-    // height is dynamic (prop) so style stays
     <div
       className="relative w-full"
       style={{ height: containerHeight }}
@@ -111,16 +110,28 @@ function FanStack({
       {order.map((cardIdx, slotIdx) => {
         const card = cards[cardIdx];
         const slot = slots[slotIdx];
+        const isLeaving = leaving === slotIdx;
+        const isSnapBack = snapBack === cardIdx;
+
         return (
-          // left/width/zIndex are motion-driven or dynamic — style stays
           <motion.div
             key={card.category}
             className="absolute"
-            style={{ left: "50%", width: cardWidth, zIndex: slot.z }}
-            animate={{ x: "-50%", y: slot.y, rotate: slot.rotate }}
-            transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
+            style={{ left: "50%", width: cardWidth, zIndex: isLeaving ? 4 : slot.z }}
+            animate={
+              isLeaving
+                ? { x: "-50%", y: -44, rotate: -9, scale: 0.95, opacity: 0 }
+                : { x: "-50%", y: slot.y, rotate: slot.rotate, scale: 1, opacity: 1 }
+            }
+            transition={
+              isLeaving
+                ? { duration: 0.45, ease: "easeIn" }
+                : isSnapBack
+                  ? { duration: 0 }                           // snap instantly, no animation
+                  : { duration: 0.6, ease: [0.4, 0, 0.2, 1] }
+            }
           >
-            <HCard card={card} delay={slot.delay} />
+            <HCard card={card} />
           </motion.div>
         );
       })}
@@ -131,7 +142,7 @@ function FanStack({
 function HeroCopy() {
   return (
     <div>
-      <div className="inline-flex items-center gap-[7px] text-[13px] font-semibold text-[#08544B] bg-primary-subtle px-3 py-[6px] rounded-full mb-[18px]">
+      <div className="inline-flex items-center gap-[7px] text-[13px] font-semibold text-[#08544B] bg-[#E6F4F1] px-3 py-[6px] rounded-full mb-[18px]">
         Switching, sorted ✦
       </div>
       <h1 className="text-text font-bold text-[clamp(36px,5vw,48px)] leading-[1.05] tracking-[-1.5px]">
@@ -157,16 +168,29 @@ function HeroCopy() {
 
 export default function Hero() {
   const [order, setOrder] = useState([0, 1, 2]);
+  const [leaving, setLeaving] = useState<number | null>(null);
+  // The card index that just snapped to back — gets instant (no-trans) placement
+  const [snapBack, setSnapBack] = useState<number | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  function startTimer() {
-    timerRef.current = setInterval(() => {
+  function advance() {
+    setLeaving(0);
+    setTimeout(() => {
       setOrder((prev) => {
         const next = [...prev];
+        // The card that was front becomes the new back — snap it instantly
+        setSnapBack(prev[0]);
         next.push(next.shift()!);
         return next;
       });
-    }, 2800);
+      setLeaving(null);
+      // Clear snapBack after one frame so it transitions normally going forward
+      requestAnimationFrame(() => setSnapBack(null));
+    }, 600);
+  }
+
+  function startTimer() {
+    timerRef.current = setInterval(advance, 2800);
   }
 
   function stopTimer() {
@@ -182,33 +206,27 @@ export default function Hero() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const sharedProps = {
+    order,
+    leaving,
+    snapBack,
+    onMouseEnter: stopTimer,
+    onMouseLeave: () => { if (!timerRef.current) startTimer(); },
+  };
+
   return (
     <section className="max-w-[1040px] mx-auto px-6">
 
       {/* Mobile (< md) */}
       <div className="md:hidden flex flex-col gap-6 py-7">
         <HeroCopy />
-        <FanStack
-          order={order}
-          slots={SLOTS_MOBILE}
-          containerHeight={270}
-          cardWidth="100%"
-          onMouseEnter={stopTimer}
-          onMouseLeave={() => { if (!timerRef.current) startTimer(); }}
-        />
+        <FanStack {...sharedProps} slots={SLOTS_MOBILE} containerHeight={270} cardWidth="100%" />
       </div>
 
       {/* Desktop (≥ md) */}
       <div className="hidden md:grid items-center gap-12 pt-11 pb-14 [grid-template-columns:1.1fr_.9fr]">
         <HeroCopy />
-        <FanStack
-          order={order}
-          slots={SLOTS_DESKTOP}
-          containerHeight={312}
-          cardWidth={300}
-          onMouseEnter={stopTimer}
-          onMouseLeave={() => { if (!timerRef.current) startTimer(); }}
-        />
+        <FanStack {...sharedProps} slots={SLOTS_DESKTOP} containerHeight={312} cardWidth={300} />
       </div>
 
     </section>
