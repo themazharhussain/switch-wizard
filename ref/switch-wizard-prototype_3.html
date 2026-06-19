@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Switch Wizard — prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#0E8E7E; --teal-600:#0B6F63; --teal-700:#08544B; --teal-50:#E6F4F1;
+  --yellow:#FFC53D; --ink:#191A23; --cream:#FAF6EF; --white:#FFFFFF;
+  --n100:#F1ECE3; --n200:#E4DDD1; --n300:#CFC7B8; --n400:#A7A091; --n600:#5A5449;
+  --energy:#FFC53D; --broadband:#3D9BE9; --mobile:#FF6B5A;
+  --r:12px; --r-lg:16px; --r-pill:999px;
+  --shadow:0 1px 2px rgba(25,26,35,.06), 0 8px 24px rgba(25,26,35,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  background:var(--cream); color:var(--ink);
+  -webkit-font-smoothing:antialiased; line-height:1.55;
+}
+.topbar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:18px 24px; max-width:1040px; margin:0 auto;
+}
+.logo{display:flex; align-items:center; gap:10px; font-weight:700; font-size:21px; letter-spacing:-.4px; color:var(--ink)}
+.logo svg{display:block}
+.muted-link{color:var(--n600); font-size:14px; font-weight:500; text-decoration:none}
+.muted-link:hover{color:var(--ink)}
+
+.stage{max-width:1040px; margin:0 auto; padding:8px 24px 80px}
+.screen{display:none; animation:rise .35s ease both}
+.screen.active{display:block}
+@keyframes rise{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+
+.panel{
+  background:var(--white); border:1px solid var(--n200); border-radius:var(--r-lg);
+  box-shadow:var(--shadow); padding:36px; max-width:460px; margin:24px auto;
+}
+.panel.wide{max-width:960px}
+h1{font-size:34px; line-height:1.12; letter-spacing:-1px; font-weight:700}
+h2{font-size:24px; line-height:1.2; letter-spacing:-.5px; font-weight:700}
+.sub{color:var(--n600); margin-top:10px; font-size:16px}
+.eyebrow{display:inline-flex; align-items:center; gap:7px; font-size:13px; font-weight:600; color:var(--teal-700); background:var(--teal-50); padding:6px 12px; border-radius:var(--r-pill); margin-bottom:18px}
+
+/* ---- form controls (one consistent set) ---- */
+.field{margin-bottom:18px}
+.field label{display:block; font-size:14px; font-weight:600; margin-bottom:7px}
+.input, .select{
+  width:100%; height:52px; padding:0 16px; font:inherit; font-size:16px;
+  background:var(--white); color:var(--ink);
+  border:1.5px solid var(--n300); border-radius:var(--r); outline:none;
+  transition:border-color .15s, box-shadow .15s;
+}
+.select{appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%235A5449' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; padding-right:42px; cursor:pointer}
+.input::placeholder{color:var(--n400)}
+.input:hover,.select:hover{border-color:var(--n400)}
+.input:focus,.select:focus{border-color:var(--teal); box-shadow:0 0 0 3px rgba(14,142,126,.16)}
+.input.error{border-color:#E5484D; box-shadow:0 0 0 3px rgba(229,72,77,.14)}
+.err{display:none; color:#C23A3E; font-size:13px; font-weight:500; margin-top:6px}
+.err.show{display:block}
+
+/* ---- buttons (one consistent set) ---- */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  height:52px; padding:0 24px; font:inherit; font-size:16px; font-weight:600;
+  border-radius:var(--r); border:1.5px solid transparent; cursor:pointer;
+  transition:background .15s, border-color .15s, transform .06s; text-decoration:none;
+}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible{outline:3px solid rgba(14,142,126,.4); outline-offset:2px}
+.btn-primary{background:var(--teal-600); color:var(--white)}
+.btn-primary:hover{background:var(--teal-700)}
+.btn-secondary{background:transparent; color:var(--ink); border-color:var(--n300)}
+.btn-secondary:hover{background:var(--n100)}
+.btn-block{width:100%}
+.btn-ghost{background:transparent; color:var(--n600); border:none; height:auto; padding:8px 0; font-weight:600}
+.btn-ghost:hover{color:var(--ink)}
+
+/* ---- toggle ---- */
+.optin{display:flex; gap:14px; align-items:flex-start; background:var(--cream); border:1px solid var(--n200); border-radius:var(--r); padding:16px; margin:8px 0 22px}
+.switch{position:relative; flex:0 0 auto; width:48px; height:28px; cursor:pointer}
+.switch input{opacity:0; width:0; height:0}
+.track{position:absolute; inset:0; background:var(--n300); border-radius:var(--r-pill); transition:background .18s}
+.thumb{position:absolute; top:3px; left:3px; width:22px; height:22px; background:#fff; border-radius:50%; transition:transform .18s; box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.switch input:checked + .track{background:var(--teal)}
+.switch input:checked + .track + .thumb{transform:translateX(20px)}
+.optin .label{font-size:14px} .optin .label b{font-weight:600}
+.optin .label span{color:var(--n600)}
+
+/* ---- progress ---- */
+.progress{max-width:960px; margin:8px auto 0; padding:0 24px}
+.progress .bar{height:6px; background:var(--n200); border-radius:var(--r-pill); overflow:hidden}
+.progress .fill{height:100%; background:var(--teal); border-radius:var(--r-pill); transition:width .4s ease}
+.progress .step-label{font-size:13px; color:var(--n600); font-weight:500; margin:10px 0 0}
+
+/* ---- selectable product cards ---- */
+.grid{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); margin-top:24px}
+.choice{
+  text-align:left; background:var(--white); border:1.5px solid var(--n200); border-radius:var(--r-lg);
+  padding:22px; cursor:pointer; transition:border-color .15s, background .15s, transform .06s; position:relative;
+}
+.choice:hover{border-color:var(--n400)}
+.choice:active{transform:scale(.99)}
+.choice .dot{width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; margin-bottom:14px}
+.choice h3{font-size:18px; font-weight:600}
+.choice p{font-size:14px; color:var(--n600); margin-top:4px}
+.choice .tick{position:absolute; top:16px; right:16px; width:24px; height:24px; border-radius:50%; border:2px solid var(--n300); display:flex; align-items:center; justify-content:center; transition:all .15s}
+.choice.sel{border-color:var(--teal); background:var(--teal-50)}
+.choice.sel .tick{background:var(--teal); border-color:var(--teal)}
+.choice.sel .tick svg{opacity:1}
+.choice .tick svg{opacity:0; transition:opacity .15s}
+
+/* ---- questions ---- */
+.qblock{border:1px solid var(--n200); border-radius:var(--r-lg); padding:24px; margin-bottom:18px; background:var(--white)}
+.qblock .qhead{display:flex; align-items:center; gap:10px; margin-bottom:18px}
+.qblock .pill{font-size:12px; font-weight:600; padding:5px 11px; border-radius:var(--r-pill)}
+
+/* ---- deals ---- */
+.savings-banner{text-align:center; margin:8px auto 28px; max-width:600px}
+.savings-banner .big{font-size:44px; font-weight:700; letter-spacing:-1.5px; color:var(--teal-700)}
+.spark{display:inline-block; transform-origin:center}
+.reveal .spark{animation:pop .5s .15s ease both}
+@keyframes pop{0%{opacity:0; transform:scale(.3) rotate(-25deg)}60%{transform:scale(1.15) rotate(8deg)}100%{opacity:1; transform:scale(1) rotate(0)}}
+.deal{display:flex; align-items:center; gap:20px; flex-wrap:wrap; border:1px solid var(--n200); border-radius:var(--r-lg); padding:20px 24px; background:var(--white); margin-bottom:14px}
+.deal .who{flex:1 1 180px}
+.deal .who .cat{font-size:12px; font-weight:600; color:var(--n600); text-transform:uppercase; letter-spacing:.4px}
+.deal .who h4{font-size:19px; font-weight:600; margin-top:2px}
+.deal .who .feat{font-size:13px; color:var(--n600); margin-top:4px}
+.deal .price{text-align:right}
+.deal .price .amt{font-size:26px; font-weight:700; letter-spacing:-.5px}
+.deal .price .per{font-size:13px; color:var(--n600)}
+.deal .save{background:var(--yellow); color:#5a4300; font-size:13px; font-weight:600; padding:6px 12px; border-radius:var(--r-pill); white-space:nowrap}
+.deal .btn{flex:0 0 auto}
+
+.center{text-align:center}
+.mt8{margin-top:8px}.mt16{margin-top:16px}.mt24{margin-top:24px}
+.row-between{display:flex; align-items:center; justify-content:space-between; gap:16px; margin-top:28px}
+.hint{font-size:13px; color:var(--n600); text-align:center; margin-top:14px}
+.success-mark{width:72px;height:72px;border-radius:50%;background:var(--teal-50);display:flex;align-items:center;justify-content:center;margin:0 auto 20px}
+
+/* ---- homepage ---- */
+.nav-links{display:flex; align-items:center; gap:24px}
+.nav-links a{color:var(--n600); font-size:15px; font-weight:500; text-decoration:none}
+.nav-links a:hover{color:var(--ink)}
+.home{max-width:1040px; margin:0 auto; padding:0 24px}
+.hero{display:grid; grid-template-columns:1.1fr .9fr; gap:48px; align-items:center; padding:44px 0 56px}
+.hero .lead h1{font-size:48px; line-height:1.05; letter-spacing:-1.5px}
+.hero .lead .sub{font-size:18px; max-width:30em}
+.cta-row{display:flex; gap:12px; flex-wrap:wrap; margin-top:28px}
+.hero-stack{position:relative; height:312px}
+.hslot{position:absolute; left:50%; width:300px; transition:transform .6s cubic-bezier(.4,0,.2,1), opacity .45s ease}
+.hslot.s1{transform:translateX(-50%) translateY(0) rotate(-5deg); z-index:3}
+.hslot.s2{transform:translateX(-50%) translateY(64px) rotate(4deg); z-index:2}
+.hslot.s3{transform:translateX(-50%) translateY(128px) rotate(-2deg); z-index:1}
+.hslot.leaving{transform:translateX(-50%) translateY(-44px) rotate(-9deg) scale(.95); opacity:0; z-index:4}
+.hslot.no-trans{transition:none}
+.hcard{background:var(--white); border:1px solid var(--n200); border-radius:var(--r-lg); box-shadow:0 8px 30px rgba(25,26,35,.10); padding:20px 22px; animation:fanIn .55s ease both}
+.hslot.s1 .hcard{animation-delay:.05s}
+.hslot.s2 .hcard{animation-delay:.18s}
+.hslot.s3 .hcard{animation-delay:.31s}
+@keyframes fanIn{from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none}}
+.hc-top{display:flex; align-items:center; gap:9px}
+.hc-dot{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.hc-cat{font-size:13px;font-weight:600;color:var(--n600);text-transform:uppercase;letter-spacing:.5px}
+.hc-price{font-size:30px;font-weight:700;letter-spacing:-1px;margin-top:12px}
+.hc-price span{font-size:14px;color:var(--n600);font-weight:500}
+.hcard .save{display:inline-flex;align-items:center;gap:6px;background:var(--yellow);color:#5a4300;font-size:13px;font-weight:600;padding:6px 12px;border-radius:var(--r-pill);margin-top:12px}
+.strip{border-top:1px solid var(--n200); border-bottom:1px solid var(--n200); display:grid; grid-template-columns:repeat(4,1fr); gap:16px; padding:26px 0}
+.strip .stat{text-align:center}
+.strip .stat .n{font-size:26px;font-weight:700;letter-spacing:-.5px}
+.strip .stat .l{font-size:13px;color:var(--n600);margin-top:2px}
+.section{padding:64px 0}
+.section h2.center{text-align:center}
+.section .lede{text-align:center;color:var(--n600);max-width:34em;margin:10px auto 0;font-size:17px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px}
+.step{background:var(--white);border:1px solid var(--n200);border-radius:var(--r-lg);padding:28px}
+.step .ic{width:48px;height:48px;border-radius:12px;background:var(--teal-50);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.step .k{font-size:13px;font-weight:600;color:var(--teal-700)}
+.step h3{font-size:19px;font-weight:600;margin-top:6px}
+.step p{font-size:15px;color:var(--n600);margin-top:8px}
+.faq{max-width:760px;margin:36px auto 0}
+.faq-item{border-bottom:1px solid var(--n200)}
+.faq-q{width:100%;text-align:left;background:none;border:none;cursor:pointer;font:inherit;font-size:18px;font-weight:600;color:var(--ink);padding:22px 0;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.faq-q .chev{transition:transform .2s;flex:0 0 auto;color:var(--n400)}
+.faq-item.open .chev{transform:rotate(180deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .25s ease;color:var(--n600);font-size:16px}
+.faq-item.open .faq-a{max-height:260px}
+.faq-a p{padding:0 0 22px}
+.cta-band{background:var(--teal-50);border-radius:var(--r-lg);text-align:center;padding:48px 24px;margin-top:24px}
+.cta-band h2{font-size:30px;letter-spacing:-.5px}
+/* ---- footer ---- */
+.footer{background:var(--ink);color:var(--cream);margin-top:72px}
+.footer .inner{max-width:1040px;margin:0 auto;padding:56px 24px 28px}
+.footer .cols{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1fr;gap:32px}
+.footer .brand .logo{color:var(--cream);margin-bottom:12px}
+.footer .brand p{color:#9b968c;font-size:14px;max-width:22em}
+.footer h5{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:#9b968c;margin-bottom:12px;font-weight:600}
+.footer .col a{display:block;color:var(--cream);text-decoration:none;font-size:14px;padding:5px 0;opacity:.85}
+.footer .col a:hover{opacity:1}
+.footer .base{max-width:1040px;margin:0 auto;padding:20px 24px 44px;border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:#9b968c;font-size:13px}
+/* ---- checkout extras ---- */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.find-row{display:flex;gap:10px;align-items:flex-start}
+.find-row .input{flex:1}
+.note-inline{font-size:12px;color:var(--n600);font-weight:500;margin-top:6px}
+.dd{background:var(--teal-50);border:1px solid #cfe9e2;border-radius:var(--r);padding:16px 18px;margin:18px 0}
+.dd .dd-head{display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.dd .dd-body{max-height:0;overflow:hidden;transition:max-height .3s ease}
+.dd.open .dd-body{max-height:640px}
+.dd .dd-body p{font-size:13px;color:var(--n600);margin-top:12px;line-height:1.5}
+.dd-badge{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--teal-700)}
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;gap:28px;padding:28px 0 36px}
+  .hero .lead h1{font-size:36px}
+  .hero-stack{height:auto;margin-top:6px}
+  .hslot{position:relative;left:auto;width:100%;max-width:340px;margin:0 auto 14px;transform:none !important}
+  .steps{grid-template-columns:1fr}
+  .strip{grid-template-columns:repeat(2,1fr);gap:24px}
+  .footer .cols{grid-template-columns:1fr 1fr}
+  .nav-links{gap:14px}
+  .nav-links .home-nav{display:none}
+}
+@media (max-width:560px){ .panel{padding:26px 22px} h1{font-size:28px} .deal .price{text-align:left} .two-col{grid-template-columns:1fr} }
+@media (prefers-reduced-motion:reduce){ *{animation:none !important; transition:none !important} }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo" onclick="go('landing')" style="cursor:pointer">
+    <svg width="30" height="26" viewBox="0 0 64 54" aria-hidden="true">
+      <ellipse cx="32" cy="46" rx="22" ry="5" fill="#0E8E7E"/>
+      <path d="M15,45 C16,30 22,18 31,10 C36,6 42,8 40,14 C38,18 35,20 34,23 L49,45 Z" fill="#0E8E7E"/>
+      <path d="M44,2 L46,7 L51,9 L46,11 L44,16 L42,11 L37,9 L42,7 Z" fill="#FFC53D"/>
+    </svg>
+    Switch Wizard
+  </div>
+  <nav class="nav-links" id="topnav">
+    <a class="home-nav" href="#how" onclick="return navTo('how')">How it works</a>
+    <a class="home-nav" href="#faq" onclick="return navTo('faq')">FAQs</a>
+    <a class="muted-link" href="#" onclick="go('register');return false;">Log in</a>
+    <button class="btn btn-primary" style="height:42px;padding:0 18px" onclick="go('register')">Get started</button>
+  </nav>
+</header>
+
+<div id="progress" class="progress" style="display:none">
+  <div class="bar"><div class="fill" id="pfill" style="width:0%"></div></div>
+  <p class="step-label" id="plabel"></p>
+</div>
+
+<!-- HOME PAGE -->
+<section id="landing" class="screen active">
+  <div class="home">
+    <div class="hero">
+      <div class="lead">
+        <div class="eyebrow">Switching, sorted ✦</div>
+        <h1>Better deals on the bills you forget about.</h1>
+        <p class="sub">Energy, broadband and mobile — we find you a great deal in minutes, then handle the switch for you. Free to join.</p>
+        <div class="cta-row">
+          <button class="btn btn-primary" onclick="go('register')">Get started — it's free</button>
+          <button class="btn btn-secondary" onclick="navTo('how')">See how it works</button>
+        </div>
+        <p class="hint" style="text-align:left;margin-top:14px">Takes about 3 minutes · No card needed</p>
+      </div>
+      <div class="hero-stack">
+        <div class="hslot s1">
+          <div class="hcard">
+            <div class="hc-top">
+              <span class="hc-dot" style="background:#FFF3D6"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#B8860B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg></span>
+              <span class="hc-cat">Energy</span>
+            </div>
+            <div class="hc-price">£88<span> /mo</span></div>
+            <div class="save"><span class="spark">✦</span> Save £204 a year</div>
+          </div>
+        </div>
+        <div class="hslot s2">
+          <div class="hcard">
+            <div class="hc-top">
+              <span class="hc-dot" style="background:#E1EFFB"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2C6FB0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0M12 20h.01"/></svg></span>
+              <span class="hc-cat">Broadband</span>
+            </div>
+            <div class="hc-price">£24<span> /mo</span></div>
+            <div class="save"><span class="spark">✦</span> Save £132 a year</div>
+          </div>
+        </div>
+        <div class="hslot s3">
+          <div class="hcard">
+            <div class="hc-top">
+              <span class="hc-dot" style="background:#FBE4E1"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#C2453A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span>
+              <span class="hc-cat">Mobile</span>
+            </div>
+            <div class="hc-price">£8<span> /mo</span></div>
+            <div class="save"><span class="spark">✦</span> Save £168 a year</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="strip">
+      <div class="stat"><div class="n">£312</div><div class="l">average yearly saving</div></div>
+      <div class="stat"><div class="n">500k+</div><div class="l">switches handled</div></div>
+      <div class="stat"><div class="n">4.8★</div><div class="l">customer rating</div></div>
+      <div class="stat"><div class="n">3 min</div><div class="l">to your first deal</div></div>
+    </div>
+
+    <div class="section" id="how">
+      <h2 class="center">How Switch Wizard works</h2>
+      <p class="lede">No jargon, no hard sell. We do the boring part so you don't have to.</p>
+      <div class="steps">
+        <div class="step">
+          <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E8E7E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+          <div class="k">Step 1</div>
+          <h3>Tell us what you pay</h3>
+          <p>A few quick questions about your current energy, broadband or mobile.</p>
+        </div>
+        <div class="step">
+          <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E8E7E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>
+          <div class="k">Step 2</div>
+          <h3>We find better deals</h3>
+          <p>We compare the market and show you the real saving — or tell you to stay put.</p>
+        </div>
+        <div class="step">
+          <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E8E7E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></div>
+          <div class="k">Step 3</div>
+          <h3>We handle the switch</h3>
+          <p>Sit back — we sort the paperwork and keep you posted every step of the way.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="faq" style="padding-top:8px">
+      <h2 class="center">Questions, answered</h2>
+      <div class="faq">
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">Is Switch Wizard really free?<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="faq-a"><p>Yes. It's free to join and free to use. You'll never pay us to find or switch a deal.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">How do you make money, then?<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="faq-a"><p>When you switch, the new provider usually pays us a fee. We always show you the genuine saving — and we'll tell you when your current deal is already a good one.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">Will switching interrupt my service?<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="faq-a"><p>No. Your energy, broadband or mobile keeps working as normal — the switch happens behind the scenes.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">How long does a switch take?<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="faq-a"><p>Usually two to three weeks, depending on the provider. We'll email you at each stage so you always know where things stand.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">Is my data safe?<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="faq-a"><p>We use bank-level encryption and never sell your personal data. You're in control and can delete your account anytime.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">Can I change my mind?<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="faq-a"><p>Yes. You can cancel before a switch completes, and any Direct Debit you set up is covered by the Direct Debit Guarantee.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="home">
+      <div class="cta-band">
+        <h2>Ready to stop overpaying?</h2>
+        <p class="sub" style="margin:10px auto 0;max-width:28em">Join free and see what you could save in the next few minutes.</p>
+        <button class="btn btn-primary mt16" onclick="go('register')">Get started — it's free</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="inner">
+      <div class="cols">
+        <div class="brand">
+          <div class="logo">
+            <svg width="28" height="24" viewBox="0 0 64 54" aria-hidden="true">
+              <ellipse cx="32" cy="46" rx="22" ry="5" fill="#FAF6EF"/>
+              <path d="M15,45 C16,30 22,18 31,10 C36,6 42,8 40,14 C38,18 35,20 34,23 L49,45 Z" fill="#FAF6EF"/>
+              <path d="M44,2 L46,7 L51,9 L46,11 L44,16 L42,11 L37,9 L42,7 Z" fill="#FFC53D"/>
+            </svg>
+            Switch Wizard
+          </div>
+          <p>Better deals on energy, broadband and mobile — found and switched for you.</p>
+        </div>
+        <div class="col"><h5>Compare</h5><a href="#" onclick="return false">Energy</a><a href="#" onclick="return false">Broadband</a><a href="#" onclick="return false">Mobile</a><a href="#" onclick="return false">Insurance (soon)</a></div>
+        <div class="col"><h5>Company</h5><a href="#" onclick="return false">About us</a><a href="#" onclick="return false">Careers</a><a href="#" onclick="return false">Blog</a><a href="#" onclick="return false">Press</a></div>
+        <div class="col"><h5>Support</h5><a href="#" onclick="return false">Help centre</a><a href="#" onclick="return false">Contact us</a><a href="#faq" onclick="return navTo('faq')">FAQs</a></div>
+        <div class="col"><h5>Legal</h5><a href="#" onclick="return false">Terms</a><a href="#" onclick="return false">Privacy</a><a href="#" onclick="return false">Cookies</a><a href="#" onclick="return false">Direct Debit Guarantee</a></div>
+      </div>
+    </div>
+    <div class="base">
+      <span>© 2026 Switch Wizard. A prototype design.</span>
+      <span>Made in the UK ✦</span>
+    </div>
+  </footer>
+</section>
+
+<div class="stage">
+
+  <!-- REGISTER -->
+  <section id="register" class="screen">
+    <div class="panel">
+      <h2>Create your account</h2>
+      <p class="sub">One login for all your deals.</p>
+      <div class="mt24"></div>
+      <div class="field">
+        <label for="email">Email address</label>
+        <input class="input" id="email" type="email" placeholder="you@example.com" autocomplete="email">
+        <p class="err" id="email-err">Enter a valid email address.</p>
+      </div>
+      <div class="field">
+        <label for="pw">Create a password</label>
+        <input class="input" id="pw" type="password" placeholder="At least 8 characters" autocomplete="new-password">
+        <p class="err" id="pw-err">Use at least 8 characters.</p>
+      </div>
+      <button class="btn btn-primary btn-block mt8" onclick="submitRegister()">Create account</button>
+      <p class="hint">By continuing you agree to our terms and privacy policy.</p>
+    </div>
+  </section>
+
+  <!-- OPT IN -->
+  <section id="optin" class="screen">
+    <div class="panel">
+      <div class="success-mark">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0E8E7E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+      </div>
+      <h2 class="center">You're a member ✦</h2>
+      <p class="sub center">One last thing before we find your deals.</p>
+      <label class="optin mt24" for="mkt">
+        <span class="switch"><input type="checkbox" id="mkt"><span class="track"></span><span class="thumb"></span></span>
+        <span class="label"><b>Email me when I could save money</b><br><span>Deal alerts and switching reminders. No spam, unsubscribe anytime.</span></span>
+      </label>
+      <button class="btn btn-primary btn-block" onclick="go('select')">Continue to my deals</button>
+    </div>
+  </section>
+
+  <!-- SELECT PRODUCTS -->
+  <section id="select" class="screen">
+    <div class="panel wide">
+      <h2>What should we look at?</h2>
+      <p class="sub">Pick one, or compare all three at once — you'll save more together.</p>
+      <div class="grid">
+        <button class="choice" data-p="energy" onclick="toggleP('energy')">
+          <span class="tick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+          <span class="dot" style="background:#FFF3D6"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B8860B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg></span>
+          <h3>Energy</h3><p>Gas & electricity tariffs</p>
+        </button>
+        <button class="choice" data-p="broadband" onclick="toggleP('broadband')">
+          <span class="tick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+          <span class="dot" style="background:#E1EFFB"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2C6FB0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0M12 20h.01"/></svg></span>
+          <h3>Broadband</h3><p>Home internet packages</p>
+        </button>
+        <button class="choice" data-p="mobile" onclick="toggleP('mobile')">
+          <span class="tick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+          <span class="dot" style="background:#FBE4E1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C2453A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span>
+          <h3>Mobile</h3><p>SIM & phone plans</p>
+        </button>
+      </div>
+      <div class="row-between">
+        <button class="btn-ghost" onclick="go('optin')">← Back</button>
+        <button class="btn btn-primary" id="selBtn" onclick="startQuestions()" disabled style="opacity:.5">Select at least one</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUESTIONS -->
+  <section id="questions" class="screen">
+    <div class="panel wide">
+      <h2>A few quick questions</h2>
+      <p class="sub">The more we know, the better the match. All optional — guess if you're not sure.</p>
+      <div id="qcontainer" class="mt24"></div>
+      <div class="row-between">
+        <button class="btn-ghost" onclick="go('select')">← Back</button>
+        <button class="btn btn-primary" onclick="showDeals()">See my deals →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEALS -->
+  <section id="deals" class="screen">
+    <div class="panel wide" id="dealsPanel">
+      <div class="savings-banner">
+        <p class="sub" style="margin:0">We found you</p>
+        <div class="big"><span class="spark">✦</span> <span id="totalSave">£0</span> a year</div>
+        <p class="sub" style="margin-top:2px">across <span id="catCount">0</span> switches. Here are your best matches.</p>
+      </div>
+      <div id="dealsContainer"></div>
+      <div class="row-between">
+        <button class="btn-ghost" onclick="go('questions')">← Change answers</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHECKOUT: YOUR DETAILS -->
+  <section id="co-details" class="screen">
+    <div class="panel">
+      <div class="eyebrow">Almost there ✦</div>
+      <h2>Your details</h2>
+      <p class="sub">Setting up <b id="coPlan"></b>. We'll use these to complete your switch.</p>
+      <div class="mt24"></div>
+      <div class="two-col">
+        <div class="field"><label for="fn">First name</label><input class="input" id="fn" type="text" placeholder="Alex" autocomplete="given-name"></div>
+        <div class="field"><label for="ln">Last name</label><input class="input" id="ln" type="text" placeholder="Taylor" autocomplete="family-name"></div>
+      </div>
+      <div class="field">
+        <label for="co-email">Email</label>
+        <input class="input" id="co-email" type="email" readonly style="background:var(--n100);color:var(--n600)">
+        <p class="note-inline">From your account</p>
+      </div>
+      <div class="field"><label for="phone">Phone number</label><input class="input" id="phone" type="tel" placeholder="07700 900000" autocomplete="tel"></div>
+      <div class="row-between">
+        <button class="btn-ghost" onclick="go('deals')">← Back</button>
+        <button class="btn btn-primary" onclick="go('co-address')">Continue →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHECKOUT: ADDRESS -->
+  <section id="co-address" class="screen">
+    <div class="panel">
+      <h2>Your address</h2>
+      <p class="sub">Pop in your postcode and pick your address from the list.</p>
+      <div class="mt24"></div>
+      <div class="field">
+        <label for="postcode">Postcode</label>
+        <div class="find-row">
+          <input class="input" id="postcode" type="text" placeholder="e.g. SO14 3HG" style="text-transform:uppercase" autocomplete="postal-code">
+          <button class="btn btn-secondary" style="flex:0 0 auto" onclick="findAddress()">Find address</button>
+        </div>
+        <p class="err" id="pc-err">Enter a full postcode.</p>
+      </div>
+      <div id="addrFound" style="display:none">
+        <div class="field">
+          <label for="addr">Select your address</label>
+          <select class="select" id="addr" onchange="selectAddress(this)">
+            <option value="" disabled selected>Choose your address…</option>
+            <option>Flat 1, 12 Bedford Place</option>
+            <option>Flat 2, 12 Bedford Place</option>
+            <option>14 Bedford Place</option>
+            <option>16 Bedford Place</option>
+            <option>I'll enter it manually</option>
+          </select>
+        </div>
+      </div>
+      <div class="row-between">
+        <button class="btn-ghost" onclick="go('co-details')">← Back</button>
+        <button class="btn btn-primary" id="addrBtn" onclick="go('co-payment')" disabled style="opacity:.5">Continue →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHECKOUT: PAYMENT / DIRECT DEBIT -->
+  <section id="co-payment" class="screen">
+    <div class="panel">
+      <h2>Set up your Direct Debit</h2>
+      <p class="sub">Protected by the Direct Debit Guarantee. You can cancel anytime.</p>
+      <div class="mt24"></div>
+      <div class="field"><label for="aholder">Account holder name</label><input class="input" id="aholder" type="text" placeholder="As shown on your bank account"></div>
+      <div class="two-col">
+        <div class="field">
+          <label for="sortcode">Sort code</label>
+          <input class="input" id="sortcode" type="text" inputmode="numeric" placeholder="00-00-00" oninput="fmtSort(this)">
+          <p class="err" id="sc-err">Enter a 6-digit sort code.</p>
+        </div>
+        <div class="field">
+          <label for="acct">Account number</label>
+          <input class="input" id="acct" type="text" inputmode="numeric" placeholder="00000000" oninput="fmtAcct(this)">
+          <p class="err" id="ac-err">Enter an 8-digit account number.</p>
+        </div>
+      </div>
+      <div class="field">
+        <label for="ddday">Preferred payment day</label>
+        <select class="select" id="ddday"><option value="" disabled selected>Choose a day…</option></select>
+      </div>
+
+      <div class="dd open" id="ddPanel">
+        <div class="dd-head" onclick="toggleDD()">
+          <span class="dd-badge">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B6F63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            The Direct Debit Guarantee
+          </span>
+          <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B6F63" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="dd-body">
+          <p>This Guarantee is offered by all banks and building societies that accept instructions to pay Direct Debits.</p>
+          <p>If there are any changes to the amount, date or frequency of your Direct Debit, Switch Wizard will notify you 10 working days in advance of your account being debited, or as otherwise agreed. If you request Switch Wizard to collect a payment, confirmation of the amount and date will be given to you at the time of the request.</p>
+          <p>If an error is made in the payment of your Direct Debit, by Switch Wizard or your bank or building society, you are entitled to a full and immediate refund of the amount paid from your bank or building society.</p>
+          <p>If you receive a refund you are not entitled to, you must pay it back when Switch Wizard asks you to.</p>
+          <p>You can cancel a Direct Debit at any time by simply contacting your bank or building society. Written confirmation may be required. Please also notify us.</p>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-block" onclick="confirmSwitch()">Confirm and switch</button>
+      <p class="hint">Prototype only — no real Direct Debit is set up and no bank details are stored.</p>
+      <div class="row-between"><button class="btn-ghost" onclick="go('co-address')">← Back</button><span></span></div>
+    </div>
+  </section>
+
+  <!-- DONE -->
+  <section id="done" class="screen">
+    <div class="panel center">
+      <div class="success-mark">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0E8E7E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+      </div>
+      <h2>You're all set ✦</h2>
+      <p class="sub" id="doneMsg">We'll handle the switch from here and email you each step.</p>
+      <button class="btn btn-primary btn-block mt24" onclick="resetFlow()">Back to start</button>
+      <p class="hint">This is a prototype — no real account was created.</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const screens = ['landing','register','optin','select','questions','deals','co-details','co-address','co-payment','done'];
+const appSteps = {select:1, questions:2, deals:3};
+const stepNames = {select:'Choose services', questions:'Quick questions', deals:'Your deals'};
+const coSteps = {'co-details':1, 'co-address':2, 'co-payment':3};
+const coNames = {'co-details':'Your details', 'co-address':'Address', 'co-payment':'Payment'};
+let registeredEmail = '';
+let currentPlan = '';
+
+function navTo(id){ const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth'}); return false; }
+function toggleFaq(btn){ btn.parentElement.classList.toggle('open'); }
+
+function go(id){
+  screens.forEach(s=>document.getElementById(s).classList.toggle('active', s===id));
+  document.getElementById('topnav').style.display = (id==='landing') ? 'flex' : 'none';
+  document.querySelector('.stage').style.display = (id==='landing') ? 'none' : 'block';
+  const prog = document.getElementById('progress');
+  if(appSteps[id]){
+    prog.style.display='block';
+    document.getElementById('pfill').style.width = (appSteps[id]/3*100)+'%';
+    document.getElementById('plabel').textContent = 'Step '+appSteps[id]+' of 3 · '+stepNames[id];
+  } else if(coSteps[id]){
+    prog.style.display='block';
+    document.getElementById('pfill').style.width = (coSteps[id]/3*100)+'%';
+    document.getElementById('plabel').textContent = 'Checkout · step '+coSteps[id]+' of 3 · '+coNames[id];
+  } else { prog.style.display='none'; }
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ---- register validation (shows consistent error states) ---- */
+function submitRegister(){
+  const email = document.getElementById('email');
+  const pw = document.getElementById('pw');
+  let ok = true;
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim());
+  email.classList.toggle('error', !emailOk);
+  document.getElementById('email-err').classList.toggle('show', !emailOk);
+  if(!emailOk) ok=false;
+  const pwOk = pw.value.length >= 8;
+  pw.classList.toggle('error', !pwOk);
+  document.getElementById('pw-err').classList.toggle('show', !pwOk);
+  if(!pwOk) ok=false;
+  if(ok){ registeredEmail = email.value.trim(); go('optin'); }
+}
+['email','pw'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', e=>{
+    e.target.classList.remove('error');
+    const err = document.getElementById(id+'-err'); if(err) err.classList.remove('show');
+  });
+});
+
+/* ---- product selection ---- */
+const selected = new Set();
+function toggleP(p){
+  const el = document.querySelector('.choice[data-p="'+p+'"]');
+  if(selected.has(p)){ selected.delete(p); el.classList.remove('sel'); }
+  else { selected.add(p); el.classList.add('sel'); }
+  const btn = document.getElementById('selBtn');
+  if(selected.size){ btn.disabled=false; btn.style.opacity=1; btn.textContent = (selected.size===3?'Compare all three':'Continue')+' →'; }
+  else { btn.disabled=true; btn.style.opacity=.5; btn.textContent='Select at least one'; }
+}
+
+/* ---- questions content ---- */
+const Q = {
+  energy:{name:'Energy', col:'#FFC53D', text:'#7a5a00', bg:'#FFF3D6', items:[
+    {l:'Your postcode', t:'input', ph:'e.g. SO14 3HG'},
+    {l:'Current supplier', t:'select', o:['British Gas','EDF','E.ON Next','Octopus','OVO','Other / not sure']},
+    {l:'Home type', t:'select', o:['Flat','Terraced','Semi-detached','Detached']}
+  ]},
+  broadband:{name:'Broadband', col:'#3D9BE9', text:'#1c5e96', bg:'#E1EFFB', items:[
+    {l:'Current monthly cost', t:'select', o:['Under £25','£25–£35','£35–£50','£50+','Not sure']},
+    {l:'Mainly used for', t:'select', o:['Browsing & email','Streaming','Gaming','Working from home']}
+  ]},
+  mobile:{name:'Mobile', col:'#FF6B5A', text:'#a83b30', bg:'#FBE4E1', items:[
+    {l:'Monthly data you need', t:'select', o:['Under 5GB','5–20GB','20–100GB','Unlimited']},
+    {l:'Current network', t:'select', o:['EE','O2','Vodafone','Three','Other / not sure']}
+  ]}
+};
+function startQuestions(){ buildQuestions(); go('questions'); }
+function buildQuestions(){
+  const c = document.getElementById('qcontainer'); c.innerHTML='';
+  ['energy','broadband','mobile'].filter(p=>selected.has(p)).forEach(p=>{
+    const q = Q[p];
+    let inner = '<div class="qhead"><span class="pill" style="background:'+q.bg+';color:'+q.text+'">'+q.name+'</span></div>';
+    q.items.forEach((it,i)=>{
+      inner += '<div class="field"><label>'+it.l+'</label>';
+      if(it.t==='input'){ inner += '<input class="input" type="text" placeholder="'+(it.ph||'')+'">'; }
+      else { inner += '<select class="select"><option value="" disabled selected>Choose…</option>'+it.o.map(o=>'<option>'+o+'</option>').join('')+'</select>'; }
+      inner += '</div>';
+    });
+    const block = document.createElement('div'); block.className='qblock'; block.innerHTML=inner;
+    c.appendChild(block);
+  });
+}
+
+/* ---- deals ---- */
+const DEALS = {
+  energy:{cat:'Energy', best:204, list:[
+    {who:'Octopus Flexible', feat:'Variable tariff · 4.8★ service', amt:'£88', per:'/mo', save:'Save £17/mo'},
+    {who:'E.ON Next Fix 12m', feat:'Fixed for 12 months', amt:'£91', per:'/mo', save:'Save £14/mo'}
+  ]},
+  broadband:{cat:'Broadband', best:132, list:[
+    {who:'Vodafone Fibre 2', feat:'73Mb · 24-month', amt:'£24', per:'/mo', save:'Save £11/mo'},
+    {who:'Sky Superfast', feat:'61Mb · free router', amt:'£27', per:'/mo', save:'Save £8/mo'}
+  ]},
+  mobile:{cat:'Mobile', best:168, list:[
+    {who:'Smarty 30GB', feat:'30GB · no contract', amt:'£8', per:'/mo', save:'Save £14/mo'},
+    {who:'iD Mobile Unlimited', feat:'Unlimited data · 12-month', amt:'£14', per:'/mo', save:'Save £9/mo'}
+  ]}
+};
+function showDeals(){
+  const cont = document.getElementById('dealsContainer'); cont.innerHTML='';
+  let total=0, count=0;
+  ['energy','broadband','mobile'].filter(p=>selected.has(p)).forEach(p=>{
+    const d = DEALS[p]; total += d.best; count++;
+    d.list.forEach((x,i)=>{
+      const el = document.createElement('div'); el.className='deal';
+      el.innerHTML =
+        '<div class="who"><div class="cat">'+d.cat+'</div><h4>'+x.who+'</h4><div class="feat">'+x.feat+'</div></div>'+
+        '<span class="save">'+x.save+'</span>'+
+        '<div class="price"><div class="amt">'+x.amt+'</div><div class="per">'+x.per+'</div></div>'+
+        '<button class="btn '+(i===0?'btn-primary':'btn-secondary')+'" onclick="signUp(\''+x.who.replace(/'/g,"")+'\')">Get this deal</button>';
+      cont.appendChild(el);
+    });
+  });
+  document.getElementById('totalSave').textContent = '£'+total;
+  document.getElementById('catCount').textContent = count;
+  go('deals');
+  const panel = document.getElementById('dealsPanel');
+  panel.classList.remove('reveal'); void panel.offsetWidth; panel.classList.add('reveal');
+}
+function signUp(name){
+  currentPlan = name;
+  document.getElementById('coPlan').textContent = name;
+  document.getElementById('co-email').value = registeredEmail || 'you@example.com';
+  go('co-details');
+}
+
+/* ---- checkout: address lookup ---- */
+function findAddress(){
+  const pc = document.getElementById('postcode');
+  const ok = pc.value.trim().length >= 5;
+  pc.classList.toggle('error', !ok);
+  document.getElementById('pc-err').classList.toggle('show', !ok);
+  document.getElementById('addrFound').style.display = ok ? 'block' : 'none';
+}
+function selectAddress(sel){
+  const btn = document.getElementById('addrBtn');
+  const chosen = !!sel.value;
+  btn.disabled = !chosen; btn.style.opacity = chosen ? 1 : .5;
+}
+
+/* ---- checkout: Direct Debit ---- */
+function toggleDD(){ document.getElementById('ddPanel').classList.toggle('open'); }
+function fmtSort(el){ const v = el.value.replace(/\D/g,'').slice(0,6); el.value = v.replace(/(\d{2})(?=\d)/g,'$1-'); el.classList.remove('error'); document.getElementById('sc-err').classList.remove('show'); }
+function fmtAcct(el){ el.value = el.value.replace(/\D/g,'').slice(0,8); el.classList.remove('error'); document.getElementById('ac-err').classList.remove('show'); }
+function confirmSwitch(){
+  let ok = true;
+  const sc = document.getElementById('sortcode'), ac = document.getElementById('acct');
+  const scOk = sc.value.replace(/\D/g,'').length === 6;
+  sc.classList.toggle('error', !scOk); document.getElementById('sc-err').classList.toggle('show', !scOk); if(!scOk) ok=false;
+  const acOk = ac.value.length === 8;
+  ac.classList.toggle('error', !acOk); document.getElementById('ac-err').classList.toggle('show', !acOk); if(!acOk) ok=false;
+  if(ok){
+    document.getElementById('doneMsg').textContent = 'We\u2019ll set up your switch to '+currentPlan+' and your Direct Debit, then email you each step. Sit back — that\u2019s the boring part done.';
+    go('done');
+  }
+}
+
+/* populate preferred payment day 1st–28th */
+(function(){
+  const sel = document.getElementById('ddday');
+  const ord = n => n+((n%10==1&&n%100!=11)?'st':(n%10==2&&n%100!=12)?'nd':(n%10==3&&n%100!=13)?'rd':'th');
+  for(let i=1;i<=28;i++){ const o=document.createElement('option'); o.textContent=ord(i)+' of the month'; sel.appendChild(o); }
+})();
+
+/* hero deck: cycle energy -> broadband -> mobile */
+(function(){
+  const stack = document.querySelector('.hero-stack');
+  if(!stack) return;
+  const cards = [...stack.querySelectorAll('.hslot')];
+  if(cards.length < 3) return;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const small  = window.matchMedia('(max-width:860px)').matches;
+  if(reduce || small) return;
+  let order = [0,1,2];
+  function advance(){
+    const front = cards[order[0]];
+    front.classList.add('leaving');
+    setTimeout(()=>{
+      order.push(order.shift());
+      cards[order[0]].className = 'hslot s1';
+      cards[order[1]].className = 'hslot s2';
+      const back = cards[order[2]];
+      back.className = 'hslot s3 no-trans';
+      void back.offsetWidth;
+      back.classList.remove('no-trans');
+    }, 600);
+  }
+  let timer = setInterval(advance, 2800);
+  stack.addEventListener('mouseenter', ()=>{ clearInterval(timer); timer=null; });
+  stack.addEventListener('mouseleave', ()=>{ if(!timer) timer=setInterval(advance, 2800); });
+})();
+
+function resetFlow(){
+  selected.clear();
+  document.querySelectorAll('.choice').forEach(c=>c.classList.remove('sel'));
+  const btn=document.getElementById('selBtn'); btn.disabled=true; btn.style.opacity=.5; btn.textContent='Select at least one';
+  document.getElementById('email').value=''; document.getElementById('pw').value=''; document.getElementById('mkt').checked=false;
+  registeredEmail=''; currentPlan='';
+  go('landing');
+}
+go('landing');
+</script>
+</body>
+</html>
